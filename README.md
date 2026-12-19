@@ -133,8 +133,26 @@ UAS_Pemrograman2/
 
 ## Screenshot & Link Demo *(Placeholder)*
 
-- **Screenshot Desktop (1280px / 1440px): Folder Screenshoot**
+- **Screenshot Desktop (1280px / 1440px):**
+<img width="1920" height="1080" alt="Screenshot (726)" src="https://github.com/user-attachments/assets/436e589c-5397-4648-83a2-ce51d83c9528" />
+<img width="1920" height="1080" alt="Screenshot (725)" src="https://github.com/user-attachments/assets/c38bf5d1-95d0-44dd-9565-275a86aeb5c7" />
+<img width="1920" height="1080" alt="Screenshot (724)" src="https://github.com/user-attachments/assets/82f6565a-6596-4867-ab7e-16ccc278254a" />
+<img width="1920" height="1080" alt="Screenshot (732)" src="https://github.com/user-attachments/assets/dd683458-b475-43a8-a741-7a79cc64416f" />
+<img width="1920" height="1080" alt="Screenshot (731)" src="https://github.com/user-attachments/assets/eb878da5-a850-4875-911e-32ad2124250b" />
+<img width="1920" height="1080" alt="Screenshot (730)" src="https://github.com/user-attachments/assets/56b7c429-8263-42c3-8987-225c6a89242d" />
+<img width="1920" height="1080" alt="Screenshot (729)" src="https://github.com/user-attachments/assets/2246dc3e-07cb-4795-a4ed-e5455feaa7e7" />
+<img width="1920" height="1080" alt="Screenshot (728)" src="https://github.com/user-attachments/assets/423b2948-93ef-43ff-a5f3-333582dafc03" />
+<img width="1920" height="1080" alt="Screenshot (727)" src="https://github.com/user-attachments/assets/39f23c1d-efc3-4d4d-b61f-79b6b9469fa0" />
 
-- **Screenshot Mobile:** `<!-- TODO: Tambahkan screenshot tampilan mobile -->`
-- **Link Live Demo (GitHub Pages):** `<!-- TODO: https://username.github.io/kankubayar/ -->`
+
+- **Screenshot Mobile:**
+<img width="573" height="816" alt="screenshot-1797682044811" src="https://github.com/user-attachments/assets/3dc45a79-226a-4ed6-af5d-8070469e9da3" />
+<img width="573" height="816" alt="screenshot-1797682027198" src="https://github.com/user-attachments/assets/4abf4334-d68f-41ab-bdfb-62c03f4003fb" />
+<img width="573" height="816" alt="screenshot-1797682004240" src="https://github.com/user-attachments/assets/1c222361-18fe-4239-83f3-e4eef02e2ab9" />
+<img width="573" height="816" alt="screenshot-1797681988074" src="https://github.com/user-attachments/assets/cc99139f-daf8-467f-aa9d-9bd104729b38" />
+<img width="602" height="830" alt="screenshot-1797681961047" src="https://github.com/user-attachments/assets/cb3301ed-edb7-4bee-9991-5711b4ff2b87" />
+<img width="573" height="816" alt="screenshot-1797682065357" src="https://github.com/user-attachments/assets/bfd3e1bc-285b-4d55-889b-86a884001457" />
+   
+- **Link Live Demo (GitHub Pages):**
+  https://dipo-git.github.io/UAS_Pemrograman2_KANKUBAYAR/
 
