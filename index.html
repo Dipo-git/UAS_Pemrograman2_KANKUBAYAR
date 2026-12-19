@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="KanKuBayar — Aplikasi Web Simulasi Pembayaran Tagihan Multi-Layanan, Biaya Kuliah/SPP, serta Isi Pulsa & Paket Data.">
+  <title>KanKuBayar — Pembayaran Tagihan &amp; Top-Up Simulasi</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Inter, Geist Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500;600&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS (Play CDN) + Konfigurasi Design Token dari Google Stitch -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'accent': '#14B8A6',
+            'emerald-teal': '#0F766E',
+            'mint-accent': '#14B8A6',
+            'success': '#047857',
+            'on-success': '#FFFFFF',
+            'success-container': '#D1FAE5',
+            'on-success-container': '#065F46',
+            'warning': '#B45309',
+            'on-warning': '#FFFFFF',
+            'warning-container': '#FEF3C7',
+            'on-warning-container': '#92400E',
+            'error': '#BA1A1A',
+            'on-error': '#FFFFFF',
+            'error-container': '#FEE2E2',
+            'on-error-container': '#991B1B',
+            'light-primary': '#0F766E',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#CCFBF1',
+            'light-on-primary-container': '#0F766E',
+            'light-secondary': '#006B5F',
+            'light-surface': '#F8FAFC',
+            'light-surface-dim': '#E2E8F0',
+            'light-surface-bright': '#FFFFFF',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#F1F5F9',
+            'light-surface-container': '#E2E8F0',
+            'light-on-surface': '#0F172A',
+            'light-on-surface-variant': '#475569',
+            'light-outline': '#64748B',
+            'light-outline-variant': '#E2E8F0',
+            'dark-primary': '#2DD4BF',
+            'dark-on-primary': '#003733',
+            'dark-primary-container': '#0F766E',
+            'dark-on-primary-container': '#CCFBF1',
+            'dark-secondary': '#4FDBC8',
+            'dark-surface': '#0F172A',
+            'dark-surface-dim': '#0B111E',
+            'dark-surface-container-lowest': '#1E293B',
+            'dark-surface-container-low': '#162032',
+            'dark-surface-container': '#283548',
+            'dark-on-surface': '#F1F5F9',
+            'dark-on-surface-variant': '#94A3B8',
+            'dark-outline': '#64748B',
+            'dark-outline-variant': '#334155',
+          },
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'sans-serif'],
+            headline: ['"Plus Jakarta Sans"', 'sans-serif'],
+            title: ['"Plus Jakarta Sans"', 'sans-serif'],
+            body: ['"Inter"', 'sans-serif'],
+            label: ['"Inter"', 'sans-serif'],
+            mono: ['"Geist Mono"', 'ui-monospace', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-md': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+            'title-lg': ['18px', { lineHeight: '26px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+            'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+            'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+            'label-md': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+            'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Terapkan tema tersimpan lebih awal untuk mencegah flash putih -->
+  <script>
+    (function () {
+      try {
+        var saved = JSON.parse(localStorage.getItem('kankubayar_theme_v1'));
+        if (saved === 'dark') document.documentElement.classList.add('dark');
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="bg-light-surface text-light-on-surface dark:bg-dark-surface dark:text-dark-on-surface font-body antialiased">
+
+  <!-- Skip link untuk aksesibilitas keyboard -->
+  <a href="#main-content" class="skip-link">Langsung ke konten utama</a>
+
+  <!-- Container Toast Notifikasi -->
+  <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- App Shell -->
+  <div class="min-h-screen flex flex-col lg:flex-row bg-light-surface dark:bg-dark-surface">
+
+    <!-- Backdrop Sidebar Mobile -->
+    <div id="sidebar-backdrop" hidden class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-[1px] lg:hidden" aria-hidden="true"></div>
+
+    <!-- ==================== LEFT SIDEBAR (256px / w-64 Desktop) ==================== -->
+    <aside id="app-sidebar" aria-label="Sidebar navigasi" class="fixed inset-y-0 left-0 z-50 w-64 -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen flex flex-col justify-between bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-r border-light-outline-variant dark:border-dark-outline-variant transition-transform duration-200 ease-out shrink-0">
+      <div class="flex flex-col min-h-0">
+        <!-- Brand Logo -->
+        <div class="h-16 px-6 flex items-center justify-between border-b border-light-outline-variant dark:border-dark-outline-variant shrink-0">
+          <a href="#beranda" data-nav="beranda" class="flex items-center gap-3 rounded-lg focus-visible:ring-2 focus-visible:ring-accent">
+            <div class="w-9 h-9 rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center shrink-0 shadow-sm">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 7.5C4 5.567 5.567 4 7.5 4H16.5C18.433 4 20 5.567 20 7.5V16.5C20 18.433 18.433 20 16.5 20H7.5C5.567 20 4 18.433 4 16.5V7.5Z" stroke="currentColor" stroke-width="2"/>
+                <path d="M8.5 12.5L11 15L15.5 9.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="flex flex-col leading-none">
+              <span class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface font-bold tracking-tight">KanKuBayar</span>
+              <span class="font-label text-[11px] text-light-primary dark:text-dark-primary mt-0.5">Fintech Simulasi</span>
+            </div>
+          </a>
+          <button type="button" id="sidebar-close-btn" aria-label="Tutup menu navigasi" class="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container cursor-pointer">
+            <i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <!-- Primary Navigation Links -->
+        <nav aria-label="Navigasi utama" class="p-4 flex flex-col gap-1 overflow-y-auto">
+          <a href="#beranda" data-nav="beranda" aria-current="page" class="nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg transition-colors">
+            <i class="fa-solid fa-house w-5 text-center" aria-hidden="true"></i>
+            <span>Beranda</span>
+          </a>
+          <a href="#bayar-tagihan" data-nav="bayar-tagihan" class="nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg transition-colors">
+            <i class="fa-solid fa-file-invoice-dollar w-5 text-center" aria-hidden="true"></i>
+            <span>Bayar Tagihan</span>
+          </a>
+          <a href="#biaya-kuliah" data-nav="biaya-kuliah" class="nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg transition-colors">
+            <i class="fa-solid fa-graduation-cap w-5 text-center" aria-hidden="true"></i>
+            <span class="flex-1">Biaya Kuliah / SPP</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-light-primary/15 text-light-primary dark:bg-dark-primary/20 dark:text-dark-primary uppercase">Top</span>
+          </a>
+          <a href="#pulsa-data" data-nav="pulsa-data" class="nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg transition-colors">
+            <i class="fa-solid fa-mobile-screen-button w-5 text-center" aria-hidden="true"></i>
+            <span>Pulsa &amp; Paket Data</span>
+          </a>
+          <a href="#riwayat" data-nav="riwayat" class="nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg transition-colors">
+            <i class="fa-solid fa-clock-rotate-left w-5 text-center" aria-hidden="true"></i>
+            <span class="flex-1">Riwayat Transaksi</span>
+            <span id="sidebar-tx-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">5</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Bottom Sidebar: Bantuan & User Profile -->
+      <div class="p-4 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-3 shrink-0">
+        <a href="#bantuan" data-nav="bantuan" class="nav-item flex items-center gap-3 px-3.5 py-2 rounded-xl text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors">
+          <i class="fa-regular fa-circle-question w-5 text-center" aria-hidden="true"></i>
+          <span>Bantuan / FAQ</span>
+        </a>
+
+        <button type="button" id="open-profile-btn" aria-label="Buka profil pengguna simulasi" class="w-full text-left p-3 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low hover:border-light-primary dark:hover:border-dark-primary flex items-center gap-3 transition-colors cursor-pointer">
+          <div id="sidebar-avatar" class="w-10 h-10 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center font-label text-label-lg shrink-0">DA</div>
+          <div class="min-w-0 flex-1">
+            <p id="sidebar-user-name" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate">Dipo Arya Mukti</p>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span id="sidebar-status-dot" class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+              <span id="sidebar-user-status" class="font-body text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Masuk • Simulasi</span>
+            </div>
+          </div>
+          <i class="fa-solid fa-ellipsis-vertical text-xs text-light-outline shrink-0" aria-hidden="true"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT COLUMN ==================== -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Sticky Topbar -->
+      <header class="sticky top-0 z-30 h-16 px-4 lg:px-6 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-lowest/95 backdrop-blur border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" id="sidebar-open-btn" aria-label="Buka menu navigasi" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container cursor-pointer shrink-0">
+            <i class="fa-solid fa-bars" aria-hidden="true"></i>
+          </button>
+          <div class="min-w-0">
+            <h1 id="page-title" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface truncate leading-tight">Beranda</h1>
+          </div>
+        </div>
+
+        <!-- Global Quick-Jump Search -->
+        <div class="hidden md:block relative flex-1 max-w-md">
+          <label for="quick-search" class="sr-only">Cari layanan atau transaksi</label>
+          <i class="fa-solid fa-magnifying-glass text-sm text-light-outline absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+          <input
+            id="quick-search"
+            type="search"
+            autocomplete="off"
+            placeholder="Cari layanan, PLN, SPP, Pulsa, atau ID transaksi..."
+            class="w-full pl-10 pr-4 py-2 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline font-body text-body-md focus:border-light-primary dark:focus:border-dark-primary focus:ring-2 focus:ring-accent/30"
+          >
+          <div id="quick-search-dropdown" hidden role="listbox" aria-label="Hasil pencarian cepat" class="absolute left-0 right-0 mt-2 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest shadow-xl overflow-hidden z-50"></div>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <span role="status" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-light-primary dark:bg-dark-primary animate-pulse" aria-hidden="true"></span>
+            <span>Mode Simulasi</span>
+          </span>
+
+          <button
+            type="button"
+            id="theme-toggle-btn"
+            aria-label="Ganti ke mode gelap atau terang"
+            title="Ganti tema Light / Dark"
+            class="inline-flex items-center justify-center w-10 h-10 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors cursor-pointer"
+          >
+            <i id="theme-icon" class="fa-solid fa-moon" aria-hidden="true"></i>
+          </button>
+
+          <div class="relative">
+            <button
+              type="button"
+              id="notif-btn"
+              aria-label="Buka notifikasi simulasi"
+              aria-expanded="false"
+              aria-controls="notif-panel"
+              class="relative inline-flex items-center justify-center w-10 h-10 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors cursor-pointer"
+            >
+              <i class="fa-regular fa-bell" aria-hidden="true"></i>
+              <span id="notif-dot" class="w-2 h-2 rounded-full bg-accent absolute top-2 right-2.5" aria-hidden="true"></span>
+            </button>
+            <div id="notif-panel" hidden class="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest shadow-xl p-4 z-50">
+              <div class="flex items-center justify-between pb-3 border-b border-light-outline-variant dark:border-dark-outline-variant">
+                <h2 class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">Notifikasi</h2>
+                <button type="button" id="notif-mark-read" class="text-label-sm font-label text-light-primary dark:text-dark-primary hover:underline cursor-pointer">Tandai Dibaca</button>
+              </div>
+              <ul id="notif-list" class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant text-body-sm mt-1">
+                <li class="py-3 flex gap-3">
+                  <span class="w-8 h-8 rounded-lg bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container flex items-center justify-center shrink-0"><i class="fa-solid fa-graduation-cap text-xs" aria-hidden="true"></i></span>
+                  <div>
+                    <p class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Tagihan UTS Tersedia</p>
+                    <p class="text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">Kode <span class="font-mono">986248962486438</span> siap dibayar.</p>
+                  </div>
+                </li>
+                <li class="py-3 flex gap-3">
+                  <span class="w-8 h-8 rounded-lg bg-warning-container text-on-warning-container flex items-center justify-center shrink-0"><i class="fa-solid fa-bolt text-xs" aria-hidden="true"></i></span>
+                  <div>
+                    <p class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Jatuh Tempo Listrik PLN</p>
+                    <p class="text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">ID <span class="font-mono">123456789012</span> jatuh tempo 20 Des 2026.</p>
+                  </div>
+                </li>
+                <li class="py-3 flex gap-3">
+                  <span class="w-8 h-8 rounded-lg bg-success-container text-on-success-container flex items-center justify-center shrink-0"><i class="fa-solid fa-circle-check text-xs" aria-hidden="true"></i></span>
+                  <div>
+                    <p class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Selamat Datang di KanKuBayar</p>
+                    <p class="text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">Saldo awal simulasi Rp 5.750.000 sudah aktif.</p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ==================== MAIN WORKSPACE ==================== -->
+      <main id="main-content" class="flex-1 p-4 sm:p-6 lg:p-7 max-w-[1320px] w-full mx-auto">
+
+        <!-- ==================== SECTION 1: BERANDA ==================== -->
+        <section id="section-beranda" class="spa-section flex flex-col gap-6" aria-labelledby="beranda-greeting">
+
+          <!-- Greeting Bar -->
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 id="beranda-greeting" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Halo, <span id="greeting-name">Dipo</span>!</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">Kelola tagihan listrik, air, internet, SPP kuliah, dan pulsa dalam satu dasbor simulasi.</p>
+            </div>
+            <p class="font-body text-body-sm text-light-outline tabular-nums">
+              <i class="fa-regular fa-calendar mr-1.5" aria-hidden="true"></i><span id="today-date">19 Des 2026</span>
+            </p>
+          </div>
+
+          <!-- Top Asymmetric Row: 8 Cols Wallet + Promo | 4 Cols Chart.js Donut -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div class="lg:col-span-8 flex flex-col gap-4">
+              <!-- Wallet Card (Emerald Teal Gradient) -->
+              <div class="rounded-2xl bg-gradient-to-br from-[#0F766E] via-[#0D6E66] to-[#005950] p-6 sm:p-7 text-white shadow-sm flex flex-col justify-between gap-6 relative overflow-hidden flex-1">
+                <div class="absolute -right-12 -top-12 w-52 h-52 rounded-full bg-white/10 pointer-events-none" aria-hidden="true"></div>
+                <div class="absolute right-16 -bottom-20 w-44 h-44 rounded-full bg-teal-300/10 pointer-events-none" aria-hidden="true"></div>
+
+                <div class="relative flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <div class="flex items-center gap-2 text-teal-100">
+                      <i class="fa-solid fa-wallet text-base" aria-hidden="true"></i>
+                      <span class="font-label text-label-lg">Saldo KanKuBayar (Simulasi)</span>
+                    </div>
+                    <div class="mt-3 flex items-center gap-3">
+                      <p id="wallet-balance-text" class="font-display text-display-lg-mobile sm:text-display-lg tabular-nums tracking-tight">Rp 5.750.000</p>
+                      <button
+                        type="button"
+                        id="toggle-balance-btn"
+                        aria-label="Sembunyikan atau tampilkan saldo"
+                        class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors cursor-pointer"
+                      >
+                        <i id="balance-eye-icon" class="fa-regular fa-eye text-sm" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      id="topup-sim-btn"
+                      class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-emerald-teal font-label text-label-lg hover:bg-teal-50 transition-colors cursor-pointer shadow-sm"
+                    >
+                      <i class="fa-solid fa-circle-plus" aria-hidden="true"></i>
+                      <span>Top Up Simulasi</span>
+                    </button>
+                    <button
+                      type="button"
+                      id="reset-saldo-btn"
+                      title="Kembalikan saldo ke Rp 5.750.000"
+                      class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-label text-label-md transition-colors cursor-pointer"
+                    >
+                      <i class="fa-solid fa-rotate-left text-xs" aria-hidden="true"></i>
+                      <span>Reset</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="relative pt-4 border-t border-white/20 flex flex-wrap items-center justify-between gap-3 text-body-sm">
+                  <div class="flex items-center gap-2 text-teal-50">
+                    <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                    <span>Rekening Simulasi Aktif • VA <span class="font-mono tracking-wide">8808 0812 3456 7890</span></span>
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-teal-50 font-label text-[11px]">Client-Side Demo</span>
+                </div>
+              </div>
+
+              <!-- Mini Promo Carousel -->
+              <div class="bk-card px-5 py-3.5 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div class="w-10 h-10 rounded-xl bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container flex items-center justify-center shrink-0">
+                    <i id="promo-icon" class="fa-solid fa-tags" aria-hidden="true"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <p id="promo-title" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface truncate">Bebas Biaya Admin SPP &amp; PLN Bulan Ini</p>
+                    <p id="promo-desc" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Gunakan saldo simulasi untuk bayar listrik &amp; kuliah tanpa biaya admin tambahan.</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <div class="flex items-center gap-1.5 mr-1" role="tablist" aria-label="Pilih slide promo">
+                    <button type="button" data-promo="0" aria-label="Promo 1" class="promo-dot w-5 h-1.5 rounded-full bg-light-primary dark:bg-dark-primary transition-all cursor-pointer"></button>
+                    <button type="button" data-promo="1" aria-label="Promo 2" class="promo-dot w-1.5 h-1.5 rounded-full bg-light-outline-variant dark:bg-dark-outline-variant transition-all cursor-pointer"></button>
+                    <button type="button" data-promo="2" aria-label="Promo 3" class="promo-dot w-1.5 h-1.5 rounded-full bg-light-outline-variant dark:bg-dark-outline-variant transition-all cursor-pointer"></button>
+                  </div>
+                  <button type="button" id="promo-next-btn" aria-label="Promo berikutnya" class="w-8 h-8 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container cursor-pointer">
+                    <i class="fa-solid fa-chevron-right text-xs" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right 4 Cols: Chart.js Donut Spending Summary -->
+            <article class="lg:col-span-4 bk-card p-6 flex flex-col justify-between gap-4">
+              <header class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Statistik Pengeluaran</h3>
+                  <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">Ringkasan seluruh transaksi Lunas</p>
+                </div>
+                <span id="beranda-tx-count-pill" class="px-2.5 py-0.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-[11px] tabular-nums shrink-0">5 Tx</span>
+              </header>
+
+              <div class="flex items-center gap-4 my-auto">
+                <div class="chart-box w-32 h-32 shrink-0 flex items-center justify-center">
+                  <canvas id="beranda-donut-chart" aria-label="Grafik donat pengeluaran per kategori"></canvas>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Total Pengeluaran</p>
+                  <p id="beranda-total-spend" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums truncate">Rp 2.435.500</p>
+                  <ul id="beranda-donut-legend" class="mt-3 flex flex-col gap-1.5 text-body-sm"></ul>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Quick-Access Service Cards (6 Rounded Cards) -->
+          <section aria-labelledby="quick-access-heading" class="flex flex-col gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 id="quick-access-heading" class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Akses Cepat Layanan</h3>
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Klik layanan untuk langsung menuju form simulasi</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+              <button type="button" data-quick-target="bayar-tagihan" data-quick-cat="pln" class="bk-card bk-card-interactive p-5 flex flex-col items-center justify-center text-center gap-3 cursor-pointer">
+                <div class="w-12 h-12 rounded-xl bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container flex items-center justify-center">
+                  <i class="fa-solid fa-bolt text-xl" aria-hidden="true"></i>
+                </div>
+                <div>
+                  <p class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Listrik PLN</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">Pascabayar</p>
+                </div>
+              </button>
+
+              <button type="button" data-quick-target="bayar-tagihan" data-quick-cat="pdam" class="bk-card bk-card-interactive p-5 flex flex-col items-center justify-center text-center gap-3 cursor-pointer">
+                <div class="w-12 h-12 rounded-xl bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 flex items-center justify-center">
+                  <i class="fa-solid fa-droplet text-xl" aria-hidden="true"></i>
+                </div>
+                <div>
+                  <p class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Air PDAM</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">Tagihan Air</p>
+                </div>
+              </button>
+
+              <button type="button" data-quick-target="bayar-tagihan" data-quick-cat="internet" class="bk-card bk-card-interactive p-5 flex flex-col items-center justify-center text-center gap-3 cursor-pointer">
+                <div class="w-12 h-12 rounded-xl bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 flex items-center justify-center">
+                  <i class="fa-solid fa-wifi text-xl" aria-hidden="true"></i>
+                </div>
+                <div>
+                  <p class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Internet</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">WiFi &amp; TV Kabel</p>
+                </div>
+              </button>
+
+              <button type="button" data-quick-target="bayar-tagihan" data-quick-cat="seminar" class="bk-card bk-card-interactive p-5 flex flex-col items-center justify-center text-center gap-3 cursor-pointer">
+                <div class="w-12 h-12 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 flex items-center justify-center">
+                  <i class="fa-solid fa-ticket text-xl" aria-hidden="true"></i>
+                </div>
+                <div>
+                  <p class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Seminar/Event</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">Tiket &amp; Acara</p>
+                </div>
+              </button>
+
+              <button type="button" data-quick-target="biaya-kuliah" class="bk-card bk-card-interactive p-5 flex flex-col items-center justify-center text-center gap-3 cursor-pointer border-light-primary/40 dark:border-dark-primary/40">
+                <div class="w-12 h-12 rounded-xl bg-teal-100 dark:bg-teal-900/50 text-emerald-teal dark:text-dark-primary flex items-center justify-center">
+                  <i class="fa-solid fa-graduation-cap text-xl" aria-hidden="true"></i>
+                </div>
+                <div>
+                  <p class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Biaya Kuliah</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">SPP &amp; UTS/UAS</p>
+                </div>
+              </button>
+
+              <button type="button" data-quick-target="pulsa-data" class="bk-card bk-card-interactive p-5 flex flex-col items-center justify-center text-center gap-3 cursor-pointer">
+                <div class="w-12 h-12 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 flex items-center justify-center">
+                  <i class="fa-solid fa-mobile-screen-button text-xl" aria-hidden="true"></i>
+                </div>
+                <div>
+                  <p class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Pulsa &amp; Data</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">6 Provider</p>
+                </div>
+              </button>
+            </div>
+          </section>
+
+          <!-- Recent Transactions Preview Table -->
+          <section aria-labelledby="recent-tx-heading" class="flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-3">
+              <h3 id="recent-tx-heading" class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Transaksi Terakhir</h3>
+              <button type="button" data-nav="riwayat" class="inline-flex items-center gap-1.5 font-label text-label-lg text-light-primary dark:text-dark-primary hover:underline cursor-pointer">
+                <span>Lihat Semua</span>
+                <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <div class="bk-card overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
+                      <th scope="col" class="py-3 px-5 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Layanan</th>
+                      <th scope="col" class="py-3 px-5 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Tanggal</th>
+                      <th scope="col" class="py-3 px-5 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Metode</th>
+                      <th scope="col" class="py-3 px-5 font-label text-label-md text-right text-light-on-surface-variant dark:text-dark-on-surface-variant">Nominal</th>
+                      <th scope="col" class="py-3 px-5 font-label text-label-md text-right text-light-on-surface-variant dark:text-dark-on-surface-variant">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="beranda-recent-tbody" class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant"></tbody>
+                </table>
+              </div>
+              <div id="beranda-recent-empty" hidden class="p-10 text-center">
+                <i class="fa-regular fa-folder-open text-3xl text-light-outline mb-2" aria-hidden="true"></i>
+                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Belum ada transaksi tercatat. Mulai bayar tagihan pertamamu!</p>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- ==================== SECTION 2: BAYAR TAGIHAN ==================== -->
+        <section id="section-bayar-tagihan" hidden class="spa-section flex flex-col gap-6" aria-labelledby="bill-section-title">
+          <div>
+            <h2 id="bill-section-title" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Bayar Tagihan Multi-Layanan</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">Pilih kategori layanan, masukkan ID pelanggan, lalu periksa rincian tagihan sebelum membayar.</p>
+          </div>
+
+          <!-- 4 Category Selector Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" role="tablist" aria-label="Kategori tagihan">
+            <button type="button" role="tab" data-bill-cat="pln" aria-selected="true" class="bill-cat-card rounded-2xl border-2 border-light-primary dark:border-dark-primary bg-light-primary-container dark:bg-dark-primary-container p-4 text-left flex items-center gap-3.5 shadow-sm transition-colors cursor-pointer">
+              <span class="w-11 h-11 rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-bolt text-lg" aria-hidden="true"></i>
+              </span>
+              <div class="min-w-0">
+                <p class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface truncate">Listrik PLN</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">8–12 digit ID</p>
+              </div>
+            </button>
+            <button type="button" role="tab" data-bill-cat="pdam" aria-selected="false" class="bill-cat-card rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest hover:border-light-primary dark:hover:border-dark-primary p-4 text-left flex items-center gap-3.5 shadow-sm transition-colors cursor-pointer">
+              <span class="w-11 h-11 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-droplet text-lg" aria-hidden="true"></i>
+              </span>
+              <div class="min-w-0">
+                <p class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface truncate">Air PDAM</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">8–12 digit ID</p>
+              </div>
+            </button>
+            <button type="button" role="tab" data-bill-cat="internet" aria-selected="false" class="bill-cat-card rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest hover:border-light-primary dark:hover:border-dark-primary p-4 text-left flex items-center gap-3.5 shadow-sm transition-colors cursor-pointer">
+              <span class="w-11 h-11 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-wifi text-lg" aria-hidden="true"></i>
+              </span>
+              <div class="min-w-0">
+                <p class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface truncate">Internet &amp; TV</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">8–12 digit ID</p>
+              </div>
+            </button>
+            <button type="button" role="tab" data-bill-cat="seminar" aria-selected="false" class="bill-cat-card rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest hover:border-light-primary dark:hover:border-dark-primary p-4 text-left flex items-center gap-3.5 shadow-sm transition-colors cursor-pointer">
+              <span class="w-11 h-11 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-ticket text-lg" aria-hidden="true"></i>
+              </span>
+              <div class="min-w-0">
+                <p class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface truncate">Seminar / Event</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Alfanumerik 6–15</p>
+              </div>
+            </button>
+          </div>
+
+          <!-- 2-Column Desktop Layout: 7 Cols Input & Result | 5 Cols Sticky Checkout -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-7 flex flex-col gap-5">
+              <!-- Bill Lookup Card -->
+              <article class="bk-card p-6 flex flex-col gap-4">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 id="bill-input-title" class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Cek Tagihan Listrik (PLN)</h3>
+                  <span id="bill-rule-badge" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">8–12 digit angka</span>
+                </div>
+
+                <form id="bill-lookup-form" novalidate class="flex flex-col gap-3">
+                  <div>
+                    <label for="bill-id-input" id="bill-input-label" class="block font-label text-label-md text-light-on-surface dark:text-dark-on-surface mb-1.5">ID Pelanggan / Nomor Meter PLN</label>
+                    <div class="flex flex-col sm:flex-row gap-3">
+                      <input
+                        id="bill-id-input"
+                        type="text"
+                        maxlength="15"
+                        autocomplete="off"
+                        placeholder="Contoh: 123456789012"
+                        class="flex-1 px-4 py-3 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-mono text-body-lg tracking-wide focus:border-light-primary dark:focus:border-dark-primary focus:ring-2 focus:ring-accent/30"
+                      >
+                      <button
+                        type="submit"
+                        id="bill-check-btn"
+                        class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:bg-light-secondary dark:hover:bg-dark-secondary transition-colors cursor-pointer shrink-0 disabled:opacity-60 disabled:cursor-not-allowed"
+                      >
+                        <i class="fa-solid fa-magnifying-glass text-sm" aria-hidden="true"></i>
+                        <span>Cek Tagihan</span>
+                      </button>
+                    </div>
+                    <p id="bill-id-error" hidden role="alert" class="mt-2 font-body text-body-sm text-error flex items-center gap-1.5">
+                      <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                      <span></span>
+                    </p>
+                  </div>
+
+                  <!-- Sample ID Hint Pills -->
+                  <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Contoh ID uji:</span>
+                    <div id="bill-sample-pills" class="flex flex-wrap gap-1.5"></div>
+                  </div>
+                </form>
+              </article>
+
+              <!-- Skeleton Loading Card -->
+              <div id="bill-loading-card" hidden class="bk-card p-6 flex flex-col gap-4" aria-live="polite" aria-label="Memuat rincian tagihan">
+                <div class="flex items-center gap-2 text-light-primary dark:text-dark-primary font-label text-label-md">
+                  <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                  <span>Mengambil data tagihan simulasi...</span>
+                </div>
+                <div class="skeleton h-6 w-2/3"></div>
+                <div class="grid grid-cols-2 gap-4">
+                  <div class="skeleton h-12 w-full"></div>
+                  <div class="skeleton h-12 w-full"></div>
+                </div>
+                <div class="skeleton h-16 w-full"></div>
+              </div>
+
+              <!-- Bill Empty Prompt -->
+              <div id="bill-placeholder-card" class="bk-card border-dashed p-8 text-center flex flex-col items-center gap-2">
+                <span class="w-12 h-12 rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container text-light-outline flex items-center justify-center">
+                  <i class="fa-solid fa-file-invoice text-xl" aria-hidden="true"></i>
+                </span>
+                <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Belum Ada Tagihan Ditampilkan</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-sm">Klik salah satu contoh ID di atas lalu tekan <strong>Cek Tagihan</strong> untuk melihat simulasi rincian tagihan.</p>
+              </div>
+
+              <!-- Bill Result Card -->
+              <article id="bill-result-card" hidden class="bk-card p-6 flex flex-col gap-5"></article>
+            </div>
+
+            <!-- Sticky Checkout Panel (5 Cols) -->
+            <aside class="lg:col-span-5 lg:sticky lg:top-24 bk-card p-6 flex flex-col gap-5">
+              <header>
+                <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Metode Pembayaran</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">Pilih salah satu dari 3 metode pembayaran simulasi.</p>
+              </header>
+
+              <div id="bill-method-box" class="flex flex-col gap-3 rounded-2xl transition-all" data-method-group="bill"></div>
+
+              <div class="pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                  <span class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Total Pembayaran</span>
+                  <span id="bill-checkout-total" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">Rp 0</span>
+                </div>
+                <button
+                  type="button"
+                  id="bill-pay-btn"
+                  disabled
+                  class="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:bg-light-secondary dark:hover:bg-dark-secondary transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <i class="fa-solid fa-lock text-sm" aria-hidden="true"></i>
+                  <span>Bayar Sekarang</span>
+                </button>
+                <p id="bill-pay-hint" class="font-body text-body-sm text-center text-light-on-surface-variant dark:text-dark-on-surface-variant">Cek tagihan terlebih dahulu untuk melanjutkan pembayaran.</p>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ==================== SECTION 3: BIAYA KULIAH / SPP ==================== -->
+        <section id="section-biaya-kuliah" hidden class="spa-section flex flex-col gap-6" aria-labelledby="spp-section-title">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 id="spp-section-title" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Biaya Kuliah / SPP</h2>
+                <span class="px-2.5 py-0.5 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-[11px]">Fitur Unggulan</span>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">Bayar cicilan semester sekaligus berdasarkan NIM atau bayar tagihan spesifik menggunakan Kode Tagihan.</p>
+            </div>
+          </div>
+
+          <!-- Mode Switcher Tabs -->
+          <div class="inline-flex self-start p-1 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low gap-1" role="tablist" aria-label="Mode pencarian tagihan kuliah">
+            <button type="button" role="tab" id="spp-tab-nim" aria-selected="true" class="px-4 py-2 rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-primary dark:text-dark-primary font-label text-label-md shadow-sm transition-colors cursor-pointer">
+              <i class="fa-solid fa-id-card mr-1.5" aria-hidden="true"></i>Cari berdasarkan NIM
+            </button>
+            <button type="button" role="tab" id="spp-tab-kode" aria-selected="false" class="px-4 py-2 rounded-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors cursor-pointer">
+              <i class="fa-solid fa-barcode mr-1.5" aria-hidden="true"></i>Cari berdasarkan Kode Tagihan
+            </button>
+          </div>
+
+          <!-- MODE 1: BY NIM -->
+          <div id="spp-panel-nim" class="flex flex-col gap-6">
+            <article class="bk-card p-6 flex flex-col gap-4">
+              <form id="spp-nim-form" novalidate class="flex flex-col gap-3">
+                <label for="spp-nim-input" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Nomor Induk Mahasiswa (NIM — 12 digit angka)</label>
+                <div class="flex flex-col sm:flex-row gap-3">
+                  <input
+                    id="spp-nim-input"
+                    type="text"
+                    maxlength="12"
+                    autocomplete="off"
+                    value="231011400987"
+                    placeholder="Contoh: 231011400987"
+                    class="flex-1 px-4 py-3 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-mono text-body-lg tracking-wide focus:border-light-primary dark:focus:border-dark-primary focus:ring-2 focus:ring-accent/30"
+                  >
+                  <button type="submit" id="spp-nim-btn" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:bg-light-secondary dark:hover:bg-dark-secondary transition-colors cursor-pointer shrink-0">
+                    <i class="fa-solid fa-magnifying-glass text-sm" aria-hidden="true"></i>
+                    <span>Lihat Tagihan Semester</span>
+                  </button>
+                </div>
+                <p id="spp-nim-error" hidden role="alert" class="font-body text-body-sm text-error flex items-center gap-1.5">
+                  <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                  <span></span>
+                </p>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Contoh NIM valid:</span>
+                  <button type="button" data-fill-nim="231011400987" class="px-3 py-1 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-mono text-mono-sm hover:opacity-85 cursor-pointer">231011400987</button>
+                  <button type="button" data-fill-nim="210675432100" class="px-3 py-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono text-mono-sm hover:text-light-on-surface cursor-pointer">210675432100</button>
+                  <button type="button" data-fill-nim="221011400123" class="px-3 py-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono text-mono-sm hover:text-light-on-surface cursor-pointer">221011400123</button>
+                </div>
+              </form>
+            </article>
+
+            <!-- Loading Skeleton -->
+            <div id="spp-nim-loading" hidden class="bk-card p-6 flex flex-col gap-3">
+              <div class="flex items-center gap-2 text-light-primary dark:text-dark-primary font-label text-label-md">
+                <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                <span>Memuat data mahasiswa &amp; daftar cicilan...</span>
+              </div>
+              <div class="skeleton h-14 w-full"></div>
+              <div class="skeleton h-40 w-full"></div>
+            </div>
+
+            <!-- NIM Result Wrapper -->
+            <div id="spp-nim-result" hidden class="flex flex-col gap-6">
+              <!-- Student Info Strip -->
+              <div class="bk-card px-6 py-4 grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div>
+                  <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Nama Mahasiswa</p>
+                  <p id="spp-student-nama" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface mt-0.5">-</p>
+                </div>
+                <div>
+                  <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">NIM</p>
+                  <p id="spp-student-nim" class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface mt-1">-</p>
+                </div>
+                <div>
+                  <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Program Studi</p>
+                  <p id="spp-student-prodi" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface mt-0.5">-</p>
+                </div>
+                <div>
+                  <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Semester Aktif</p>
+                  <p id="spp-student-sem" class="font-label text-label-lg text-light-primary dark:text-dark-primary mt-0.5">-</p>
+                </div>
+              </div>
+
+              <!-- 2-Column Layout: 8 Cols Installments Table | 4 Cols Summary -->
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-8 bk-card overflow-hidden">
+                  <div class="px-5 py-4 border-b border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-3">
+                    <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Daftar Cicilan Semester</h3>
+                    <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                      <input id="spp-select-all" type="checkbox" class="w-4 h-4 rounded border-light-outline text-light-primary focus:ring-accent">
+                      <span class="font-label text-label-md text-light-primary dark:text-dark-primary">Pilih Semua yang Belum Lunas</span>
+                    </label>
+                  </div>
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                      <thead>
+                        <tr class="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
+                          <th scope="col" class="py-3 px-4 w-10"><span class="sr-only">Pilih</span></th>
+                          <th scope="col" class="py-3 px-3 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">No</th>
+                          <th scope="col" class="py-3 px-4 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Deskripsi</th>
+                          <th scope="col" class="py-3 px-4 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">Jatuh Tempo</th>
+                          <th scope="col" class="py-3 px-4 font-label text-label-md text-right text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">Jumlah</th>
+                          <th scope="col" class="py-3 px-4 font-label text-label-md text-right text-light-on-surface-variant dark:text-dark-on-surface-variant">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody id="spp-installment-tbody" class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <aside class="lg:col-span-4 lg:sticky lg:top-24 bk-card p-6 flex flex-col gap-5">
+                  <header class="flex items-center justify-between gap-2">
+                    <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Ringkasan</h3>
+                    <span id="spp-selected-badge" class="px-2.5 py-0.5 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm tabular-nums">0 Item</span>
+                  </header>
+
+                  <div id="spp-selected-list" class="flex flex-col gap-2 max-h-48 overflow-y-auto text-body-sm">
+                    <p class="text-light-on-surface-variant dark:text-dark-on-surface-variant italic">Centang minimal satu cicilan yang Belum Lunas.</p>
+                  </div>
+
+                  <div class="pt-4 receipt-divider flex items-center justify-between gap-2">
+                    <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Total Bayar</span>
+                    <span id="spp-total-amount" class="font-headline text-headline-lg text-light-primary dark:text-dark-primary tabular-nums">Rp 0</span>
+                  </div>
+
+                  <div class="flex flex-col gap-2">
+                    <p class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Metode Pembayaran</p>
+                    <div id="spp-nim-method-box" class="grid grid-cols-3 gap-2 rounded-xl transition-all" data-method-group="spp-nim"></div>
+                  </div>
+
+                  <button type="button" id="spp-nim-pay-btn" class="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:bg-light-secondary dark:hover:bg-dark-secondary transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                    <i class="fa-solid fa-credit-card text-sm" aria-hidden="true"></i>
+                    <span>Bayar Tagihan Terpilih</span>
+                  </button>
+                </aside>
+              </div>
+            </div>
+          </div>
+
+          <!-- MODE 2: BY KODE TAGIHAN -->
+          <div id="spp-panel-kode" hidden class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-7 flex flex-col gap-5">
+              <article class="bk-card p-6 flex flex-col gap-4">
+                <form id="spp-kode-form" novalidate class="flex flex-col gap-3">
+                  <label for="spp-kode-input" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Kode Tagihan Langsung</label>
+                  <div class="flex flex-col sm:flex-row gap-3">
+                    <input
+                      id="spp-kode-input"
+                      type="text"
+                      maxlength="20"
+                      autocomplete="off"
+                      placeholder="Contoh: 986248962486438"
+                      class="flex-1 px-4 py-3 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-mono text-body-lg tracking-wide focus:border-light-primary dark:focus:border-dark-primary focus:ring-2 focus:ring-accent/30"
+                    >
+                    <button type="submit" id="spp-kode-btn" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:bg-light-secondary dark:hover:bg-dark-secondary transition-colors cursor-pointer shrink-0">
+                      <i class="fa-solid fa-magnifying-glass text-sm" aria-hidden="true"></i>
+                      <span>Cek Kode</span>
+                    </button>
+                  </div>
+                  <p id="spp-kode-error" hidden role="alert" class="font-body text-body-sm text-error flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                    <span></span>
+                  </p>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Contoh kode uji:</span>
+                    <button type="button" data-fill-kode="986248962486438" class="px-3 py-1 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-mono text-mono-sm hover:opacity-85 cursor-pointer">986248962486438 (UTS)</button>
+                    <button type="button" data-fill-kode="986248962486512" class="px-3 py-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono text-mono-sm hover:text-light-on-surface cursor-pointer">986248962486512 (UAS)</button>
+                    <button type="button" data-fill-kode="986248962486999" class="px-3 py-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono text-mono-sm hover:text-light-on-surface cursor-pointer">986248962486999 (Lunas)</button>
+                  </div>
+                </form>
+              </article>
+
+              <div id="spp-kode-loading" hidden class="bk-card p-6 flex flex-col gap-3">
+                <div class="flex items-center gap-2 text-light-primary dark:text-dark-primary font-label text-label-md">
+                  <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                  <span>Mencari kode tagihan akademik...</span>
+                </div>
+                <div class="skeleton h-28 w-full"></div>
+              </div>
+
+              <div id="spp-kode-result" hidden class="bk-card p-6"></div>
+            </div>
+
+            <aside class="lg:col-span-5 lg:sticky lg:top-24 bk-card p-6 flex flex-col gap-5">
+              <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Checkout Kode Tagihan</h3>
+              <div id="spp-kode-method-box" class="flex flex-col gap-3 rounded-2xl transition-all" data-method-group="spp-kode"></div>
+              <div class="pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                  <span class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Total Bayar</span>
+                  <span id="spp-kode-total" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">Rp 0</span>
+                </div>
+                <button type="button" id="spp-kode-pay-btn" disabled class="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:bg-light-secondary dark:hover:bg-dark-secondary transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                  <i class="fa-solid fa-lock text-sm" aria-hidden="true"></i>
+                  <span>Bayar Sekarang</span>
+                </button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ==================== SECTION 4: PULSA & PAKET DATA ==================== -->
+        <section id="section-pulsa-data" hidden class="spa-section flex flex-col gap-6" aria-labelledby="pulsa-section-title">
+          <div>
+            <h2 id="pulsa-section-title" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Isi Pulsa &amp; Paket Data</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">Masukkan nomor HP untuk deteksi otomatis operator Indonesia (6 provider) atau pilih secara manual.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-8 flex flex-col gap-5">
+              <!-- Phone Input Card -->
+              <article class="bk-card p-6 flex flex-col gap-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <label for="phone-input" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Nomor Handphone Tujuan</label>
+                  <span id="detected-provider-pill" hidden class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm"></span>
+                </div>
+                <div class="relative">
+                  <i class="fa-solid fa-phone text-light-outline absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+                  <input
+                    id="phone-input"
+                    type="tel"
+                    inputmode="numeric"
+                    maxlength="14"
+                    autocomplete="off"
+                    placeholder="Contoh: 081289401120"
+                    class="w-full pl-11 pr-4 py-3.5 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-mono text-title-md tracking-wider focus:border-light-primary dark:focus:border-dark-primary focus:ring-2 focus:ring-accent/30"
+                  >
+                </div>
+                <p id="phone-error" hidden role="alert" class="font-body text-body-sm text-error flex items-center gap-1.5">
+                  <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                  <span></span>
+                </p>
+                <div class="flex flex-wrap items-center gap-2 text-body-sm">
+                  <span class="text-light-on-surface-variant dark:text-dark-on-surface-variant">Coba nomor cepat:</span>
+                  <button type="button" data-fill-phone="081289401120" class="px-2.5 py-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container hover:text-light-primary font-mono text-[12px] cursor-pointer">0812 (TSEL)</button>
+                  <button type="button" data-fill-phone="081799223344" class="px-2.5 py-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container hover:text-light-primary font-mono text-[12px] cursor-pointer">0817 (XL)</button>
+                  <button type="button" data-fill-phone="085712345678" class="px-2.5 py-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container hover:text-light-primary font-mono text-[12px] cursor-pointer">0857 (IM3)</button>
+                  <button type="button" data-fill-phone="089611223344" class="px-2.5 py-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container hover:text-light-primary font-mono text-[12px] cursor-pointer">0896 (Tri)</button>
+                  <button type="button" data-fill-phone="088212345678" class="px-2.5 py-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container hover:text-light-primary font-mono text-[12px] cursor-pointer">0882 (SF)</button>
+                  <button type="button" data-fill-phone="083812345678" class="px-2.5 py-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container hover:text-light-primary font-mono text-[12px] cursor-pointer">0838 (Axis)</button>
+                </div>
+              </article>
+
+              <!-- 6 Provider Grid -->
+              <div class="flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Pilih Provider</h3>
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Otomatis terdeteksi dari 4 digit awal</span>
+                </div>
+                <div id="provider-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3"></div>
+                <p id="provider-mismatch-error" hidden role="alert" class="p-3 rounded-xl bg-error-container text-on-error-container font-body text-body-sm flex items-start gap-2">
+                  <i class="fa-solid fa-triangle-exclamation mt-0.5 shrink-0" aria-hidden="true"></i>
+                  <span></span>
+                </p>
+              </div>
+
+              <!-- Toggle Pulsa / Paket Data -->
+              <div class="bk-card p-6 flex flex-col gap-5">
+                <div class="inline-flex self-start p-1 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low gap-1" role="tablist" aria-label="Jenis isi ulang">
+                  <button type="button" role="tab" id="pulsa-tab-pulsa" aria-selected="true" class="px-5 py-2 rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-primary dark:text-dark-primary font-label text-label-md shadow-sm cursor-pointer">Pulsa Reguler</button>
+                  <button type="button" role="tab" id="pulsa-tab-data" aria-selected="false" class="px-5 py-2 rounded-lg text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-md cursor-pointer">Paket Data</button>
+                </div>
+
+                <!-- Panel Pulsa -->
+                <div id="pulsa-panel-nominal" class="flex flex-col gap-4">
+                  <div id="pulsa-nominal-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3"></div>
+                  <div class="pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant">
+                    <label for="pulsa-custom-input" class="block font-label text-label-md text-light-on-surface dark:text-dark-on-surface mb-1.5">Atau Masukkan Nominal Custom (min. Rp 10.000)</label>
+                    <div class="relative max-w-xs">
+                      <span class="font-label text-label-md text-light-outline absolute left-3.5 top-1/2 -translate-y-1/2">Rp</span>
+                      <input id="pulsa-custom-input" type="number" min="10000" max="1000000" step="1000" placeholder="Contoh: 75000" class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface tabular-nums font-label text-label-lg focus:border-light-primary focus:ring-2 focus:ring-accent/30">
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Panel Paket Data -->
+                <div id="pulsa-panel-data" hidden>
+                  <div id="data-package-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right 4 Cols: Live Preview Card -->
+            <aside class="lg:col-span-4 lg:sticky lg:top-24 bk-card p-6 flex flex-col gap-5">
+              <header>
+                <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Ringkasan Pesanan</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">Preview diperbarui otomatis secara real-time.</p>
+              </header>
+
+              <dl class="flex flex-col gap-3 text-body-sm bg-light-surface-container-low dark:bg-dark-surface-container-low p-4 rounded-xl">
+                <div class="flex justify-between gap-2">
+                  <dt class="text-light-on-surface-variant dark:text-dark-on-surface-variant">Nomor Tujuan</dt>
+                  <dd id="pulsa-preview-phone" class="font-mono font-semibold text-light-on-surface dark:text-dark-on-surface">-</dd>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <dt class="text-light-on-surface-variant dark:text-dark-on-surface-variant">Provider</dt>
+                  <dd id="pulsa-preview-provider" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Telkomsel</dd>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <dt class="text-light-on-surface-variant dark:text-dark-on-surface-variant">Produk</dt>
+                  <dd id="pulsa-preview-item" class="font-label text-label-md text-right text-light-on-surface dark:text-dark-on-surface">Belum dipilih</dd>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <dt class="text-light-on-surface-variant dark:text-dark-on-surface-variant">Biaya Admin</dt>
+                  <dd id="pulsa-preview-admin" class="font-label text-label-md tabular-nums text-light-on-surface dark:text-dark-on-surface">Rp 1.500</dd>
+                </div>
+              </dl>
+
+              <div class="pt-3 receipt-divider flex items-center justify-between">
+                <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Total Harga</span>
+                <span id="pulsa-preview-total" class="font-headline text-headline-lg text-light-primary dark:text-dark-primary tabular-nums">Rp 0</span>
+              </div>
+
+              <div class="flex flex-col gap-2">
+                <p class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Metode Pembayaran</p>
+                <div id="pulsa-method-box" class="grid grid-cols-3 gap-2 rounded-xl transition-all" data-method-group="pulsa"></div>
+              </div>
+
+              <button type="button" id="pulsa-pay-btn" class="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:bg-light-secondary dark:hover:bg-dark-secondary transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                <i class="fa-solid fa-bolt text-sm" aria-hidden="true"></i>
+                <span>Beli Sekarang</span>
+              </button>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ==================== SECTION 5: RIWAYAT TRANSAKSI ==================== -->
+        <section id="section-riwayat" hidden class="spa-section flex flex-col gap-6" aria-labelledby="riwayat-section-title">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 id="riwayat-section-title" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Riwayat Transaksi</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">Pantau seluruh transaksi simulasi, lihat ulang struk, cetak, atau unduh bukti PDF.</p>
+            </div>
+            <button type="button" id="clear-history-btn" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-error text-error hover:bg-error-container hover:text-on-error-container font-label text-label-md transition-colors cursor-pointer">
+              <i class="fa-solid fa-trash-can text-sm" aria-hidden="true"></i>
+              <span>Hapus Semua Riwayat</span>
+            </button>
+          </div>
+
+          <!-- 4 KPI Summary Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <article class="bk-card p-5 flex flex-col justify-between gap-2">
+              <div class="flex items-center justify-between">
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Total Transaksi</span>
+                <i class="fa-solid fa-receipt text-light-primary dark:text-dark-primary" aria-hidden="true"></i>
+              </div>
+              <p id="kpi-count" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">0 Transaksi</p>
+            </article>
+            <article class="bk-card p-5 flex flex-col justify-between gap-2">
+              <div class="flex items-center justify-between">
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Total Pengeluaran</span>
+                <i class="fa-solid fa-money-bill-wave text-light-primary dark:text-dark-primary" aria-hidden="true"></i>
+              </div>
+              <p id="kpi-total" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">Rp 0</p>
+            </article>
+            <article class="bk-card p-5 flex flex-col justify-between gap-2">
+              <div class="flex items-center justify-between">
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Transaksi Lunas</span>
+                <i class="fa-solid fa-circle-check text-success" aria-hidden="true"></i>
+              </div>
+              <p id="kpi-success" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">0 Lunas</p>
+            </article>
+            <article class="bk-card p-5 flex flex-col justify-between gap-2">
+              <div class="flex items-center justify-between">
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Kategori Terbanyak</span>
+                <i class="fa-solid fa-chart-pie text-light-primary dark:text-dark-primary" aria-hidden="true"></i>
+              </div>
+              <p id="kpi-top-cat" class="font-headline text-title-lg text-light-primary dark:text-dark-primary truncate">-</p>
+            </article>
+          </div>
+
+          <!-- Chart.js Distribution Card -->
+          <article class="bk-card p-6 flex flex-col gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Distribusi Pengeluaran per Kategori</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Diperbarui otomatis setiap ada pembayaran baru atau penghapusan riwayat.</p>
+              </div>
+              <button type="button" id="toggle-riwayat-chart-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-label-sm cursor-pointer">
+                <i class="fa-solid fa-chevron-up text-[11px]" aria-hidden="true"></i>
+                <span>Sembunyikan</span>
+              </button>
+            </div>
+            <div id="riwayat-chart-body" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <div class="lg:col-span-8 chart-box h-60">
+                <canvas id="riwayat-bar-chart" aria-label="Grafik batang pengeluaran per kategori"></canvas>
+              </div>
+              <div id="riwayat-chart-summary" class="lg:col-span-4 flex flex-col gap-2.5"></div>
+            </div>
+          </article>
+
+          <!-- Filter Toolbar -->
+          <div class="bk-card p-4 flex flex-wrap items-center gap-3">
+            <div class="relative flex-1 min-w-[200px]">
+              <i class="fa-solid fa-magnifying-glass text-sm text-light-outline absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+              <input id="history-search" type="search" placeholder="Cari ID transaksi, layanan, atau tujuan..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-accent/30">
+            </div>
+            <select id="history-filter-cat" aria-label="Filter kategori transaksi" class="px-3.5 py-2 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-accent/30">
+              <option value="all">Semua Kategori</option>
+              <option value="PLN">PLN</option>
+              <option value="PDAM">PDAM</option>
+              <option value="Internet">Internet</option>
+              <option value="Seminar">Seminar</option>
+              <option value="SPP">SPP</option>
+              <option value="Pulsa/Data">Pulsa/Data</option>
+            </select>
+            <select id="history-filter-status" aria-label="Filter status transaksi" class="px-3.5 py-2 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-accent/30">
+              <option value="all">Semua Status</option>
+              <option value="Lunas">Lunas</option>
+              <option value="Pending">Pending</option>
+            </select>
+            <select id="history-sort" aria-label="Urutkan transaksi" class="px-3.5 py-2 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-accent/30">
+              <option value="newest">Terbaru</option>
+              <option value="oldest">Terlama</option>
+              <option value="highest">Nominal Terbesar</option>
+              <option value="lowest">Nominal Terkecil</option>
+            </select>
+          </div>
+
+          <!-- Table -->
+          <div id="history-table-wrap" class="bk-card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
+                    <th scope="col" class="py-3 px-4 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">ID Transaksi</th>
+                    <th scope="col" class="py-3 px-4 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Tanggal</th>
+                    <th scope="col" class="py-3 px-4 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Layanan &amp; Tujuan</th>
+                    <th scope="col" class="py-3 px-4 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Metode</th>
+                    <th scope="col" class="py-3 px-4 font-label text-label-md text-right text-light-on-surface-variant dark:text-dark-on-surface-variant">Total</th>
+                    <th scope="col" class="py-3 px-4 font-label text-label-md text-right text-light-on-surface-variant dark:text-dark-on-surface-variant">Status</th>
+                    <th scope="col" class="py-3 px-4 font-label text-label-md text-right text-light-on-surface-variant dark:text-dark-on-surface-variant">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="history-tbody" class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Empty State -->
+          <div id="history-empty-state" hidden class="bk-card border-dashed p-10 text-center flex flex-col items-center gap-3">
+            <span class="w-16 h-16 rounded-2xl bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container flex items-center justify-center">
+              <i class="fa-solid fa-receipt text-2xl" aria-hidden="true"></i>
+            </span>
+            <div class="max-w-md">
+              <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Belum Ada Riwayat Transaksi</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">Tidak ada transaksi yang cocok dengan filter, atau semua riwayat simulasi telah dihapus.</p>
+            </div>
+            <button type="button" id="restore-history-btn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:bg-light-secondary cursor-pointer">
+              <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+              <span>Muat Ulang Data Demo</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- ==================== SECTION 6: BANTUAN / FAQ ==================== -->
+        <section id="section-bantuan" hidden class="spa-section flex flex-col gap-6" aria-labelledby="bantuan-section-title">
+          <div>
+            <h2 id="bantuan-section-title" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Bantuan, FAQ &amp; Daftar Data Uji</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">Panduan singkat pengujian aplikasi simulasi KanKuBayar untuk dosen dan pengguna.</p>
+          </div>
+
+          <div class="p-4 rounded-2xl border border-light-primary/30 bg-light-primary-container/40 dark:bg-dark-primary-container/30 flex items-start gap-3">
+            <i class="fa-solid fa-circle-info text-light-primary dark:text-dark-primary mt-0.5" aria-hidden="true"></i>
+            <p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface"><strong>Disclaimer Akademik:</strong> KanKuBayar adalah simulasi frontend client-side murni untuk UAS Pemrograman 2 oleh <strong>Dipo Arya Mukti (231011400987)</strong>. Tidak ada uang nyata atau koneksi ke server perbankan.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div id="faq-container" class="lg:col-span-7 flex flex-col gap-3"></div>
+            <article class="lg:col-span-5 bk-card p-6 flex flex-col gap-4">
+              <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Ringkasan Data Uji Cepat</h3>
+              <ul class="flex flex-col gap-2.5 text-body-sm">
+                <li class="flex justify-between gap-2 pb-2 border-b border-light-outline-variant dark:border-dark-outline-variant"><span>PLN (Denda)</span><code class="font-mono text-light-primary dark:text-dark-primary">123456789012</code></li>
+                <li class="flex justify-between gap-2 pb-2 border-b border-light-outline-variant dark:border-dark-outline-variant"><span>PLN (Lunas)</span><code class="font-mono text-light-primary dark:text-dark-primary">540012345678</code></li>
+                <li class="flex justify-between gap-2 pb-2 border-b border-light-outline-variant dark:border-dark-outline-variant"><span>PDAM (Denda)</span><code class="font-mono text-light-primary dark:text-dark-primary">0041982210</code></li>
+                <li class="flex justify-between gap-2 pb-2 border-b border-light-outline-variant dark:border-dark-outline-variant"><span>Internet (Biznet)</span><code class="font-mono text-light-primary dark:text-dark-primary">8829104421</code></li>
+                <li class="flex justify-between gap-2 pb-2 border-b border-light-outline-variant dark:border-dark-outline-variant"><span>Seminar</span><code class="font-mono text-light-primary dark:text-dark-primary">SEM-TI-2026A</code></li>
+                <li class="flex justify-between gap-2 pb-2 border-b border-light-outline-variant dark:border-dark-outline-variant"><span>SPP by NIM</span><code class="font-mono text-light-primary dark:text-dark-primary">231011400987</code></li>
+                <li class="flex justify-between gap-2 pb-2 border-b border-light-outline-variant dark:border-dark-outline-variant"><span>Kode Tagihan UTS</span><code class="font-mono text-light-primary dark:text-dark-primary">986248962486438</code></li>
+                <li class="flex justify-between gap-2"><span>Kode Tagihan (Lunas)</span><code class="font-mono text-light-primary dark:text-dark-primary">986248962486999</code></li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation Bar (< 1024px) -->
+  <nav aria-label="Navigasi bawah mobile" class="lg:hidden fixed bottom-0 inset-x-0 z-30 h-16 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-lowest/95 backdrop-blur border-t border-light-outline-variant dark:border-dark-outline-variant grid grid-cols-5">
+    <button type="button" data-nav="beranda" class="mobile-nav-item flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-light-primary dark:text-dark-primary cursor-pointer">
+      <i class="fa-solid fa-house text-base" aria-hidden="true"></i><span>Beranda</span>
+    </button>
+    <button type="button" data-nav="bayar-tagihan" class="mobile-nav-item flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant cursor-pointer">
+      <i class="fa-solid fa-file-invoice-dollar text-base" aria-hidden="true"></i><span>Tagihan</span>
+    </button>
+    <button type="button" data-nav="biaya-kuliah" class="mobile-nav-item flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant cursor-pointer">
+      <i class="fa-solid fa-graduation-cap text-base" aria-hidden="true"></i><span>SPP</span>
+    </button>
+    <button type="button" data-nav="pulsa-data" class="mobile-nav-item flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant cursor-pointer">
+      <i class="fa-solid fa-mobile-screen-button text-base" aria-hidden="true"></i><span>Pulsa</span>
+    </button>
+    <button type="button" data-nav="riwayat" class="mobile-nav-item flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant cursor-pointer">
+      <i class="fa-solid fa-clock-rotate-left text-base" aria-hidden="true"></i><span>Riwayat</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODAL 1: INSTRUKSI PEMBAYARAN (VA / QRIS / TELLER) ==================== -->
+  <div id="payment-modal" hidden role="dialog" aria-modal="true" aria-labelledby="payment-modal-title" class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="modal-backdrop modal-backdrop-click fixed inset-0 bg-slate-900/60 backdrop-blur-[2px]" data-close-modal="payment-modal"></div>
+    <div class="modal-panel relative z-10 max-w-lg w-full rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest p-6 flex flex-col gap-5 my-auto max-h-[92vh] overflow-y-auto">
+      <header class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h2 id="payment-modal-title" class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Instruksi Pembayaran</h2>
+          <p id="payment-modal-subtitle" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate mt-0.5">-</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="qris-timer-badge" hidden class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-container text-on-warning-container font-mono text-label-sm tabular-nums">
+            <i class="fa-regular fa-clock text-xs" aria-hidden="true"></i>
+            <span id="qris-countdown-text">05:00</span>
+          </span>
+          <button type="button" data-close-modal="payment-modal" aria-label="Tutup modal instruksi pembayaran" class="w-8 h-8 rounded-lg flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container cursor-pointer">
+            <i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Method Body Container (diisi dinamis oleh JS) -->
+      <div id="payment-modal-body" class="flex flex-col gap-4"></div>
+
+      <!-- Saldo Notice -->
+      <div class="px-4 py-2.5 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low flex items-center justify-between text-body-sm">
+        <span class="text-light-on-surface-variant dark:text-dark-on-surface-variant">Saldo Simulasi Saat Ini</span>
+        <span id="payment-modal-saldo" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">Rp 5.750.000</span>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button type="button" data-close-modal="payment-modal" class="sm:w-32 px-4 py-3 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container cursor-pointer">Batal</button>
+        <button type="button" id="confirm-payment-btn" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:bg-light-secondary dark:hover:bg-dark-secondary transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+          <i class="fa-solid fa-circle-check text-sm" aria-hidden="true"></i>
+          <span>Saya Sudah Bayar / Konfirmasi</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: BUKTI PEMBAYARAN / STRUK ==================== -->
+  <div id="receipt-modal" hidden role="dialog" aria-modal="true" aria-labelledby="receipt-modal-title" class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="modal-backdrop modal-backdrop-click fixed inset-0 bg-slate-900/60 backdrop-blur-[2px]" data-close-modal="receipt-modal"></div>
+    <div class="modal-panel relative z-10 max-w-md w-full rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest p-6 flex flex-col gap-5 my-auto max-h-[92vh] overflow-y-auto">
+      <div class="no-print flex justify-end -mb-3">
+        <button type="button" data-close-modal="receipt-modal" aria-label="Tutup modal bukti pembayaran" class="w-8 h-8 rounded-lg flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <!-- Area Struk Khusus Cetak (@media print) -->
+      <div id="printable-receipt" class="flex flex-col gap-5">
+        <div class="flex flex-col items-center text-center gap-2">
+          <div class="print-brand-box w-12 h-12 rounded-2xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center shadow-sm">
+            <i class="fa-solid fa-check text-xl" aria-hidden="true"></i>
+          </div>
+          <p class="font-label text-[11px] uppercase tracking-widest text-light-primary dark:text-dark-primary">KanKuBayar • Struk Simulasi</p>
+          <span class="print-badge-success inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+            BERHASIL
+          </span>
+          <h2 id="receipt-modal-title" class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface mt-1">Bukti Pembayaran</h2>
+          <p id="receipt-total-display" class="font-display text-headline-lg text-light-primary dark:text-dark-primary tabular-nums">Rp 0</p>
+        </div>
+
+        <dl id="receipt-details-list" class="pt-4 receipt-divider flex flex-col gap-2.5 text-body-sm"></dl>
+
+        <p class="text-[11px] text-center text-light-outline pt-3 receipt-divider">
+          Simpan bukti ini sebagai referensi transaksi simulasi client-side.<br>
+          KanKuBayar • UAS Pemrograman 2 (Dipo Arya Mukti)
+        </p>
+      </div>
+
+      <!-- Action Buttons (hidden saat print) -->
+      <div class="no-print flex flex-col gap-2.5 pt-1">
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" id="receipt-print-btn" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container cursor-pointer">
+            <i class="fa-solid fa-print text-sm" aria-hidden="true"></i>
+            <span>Cetak Struk</span>
+          </button>
+          <button type="button" id="receipt-pdf-btn" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-light-primary dark:border-dark-primary text-light-primary dark:text-dark-primary hover:bg-light-primary-container dark:hover:bg-dark-primary-container font-label text-label-md cursor-pointer">
+            <i class="fa-solid fa-file-pdf text-sm" aria-hidden="true"></i>
+            <span>Download PDF</span>
+          </button>
+        </div>
+        <button type="button" data-close-modal="receipt-modal" class="w-full px-5 py-3 rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:bg-light-secondary dark:hover:bg-dark-secondary cursor-pointer">Selesai</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: KONFIRMASI KUSTOM (Pengganti window.confirm) ==================== -->
+  <div id="confirm-modal" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="modal-backdrop modal-backdrop-click fixed inset-0 bg-slate-900/60 backdrop-blur-[2px]" data-close-modal="confirm-modal"></div>
+    <div class="modal-panel relative z-10 max-w-sm w-full rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest p-6 flex flex-col gap-4 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-error-container text-on-error-container flex items-center justify-center mx-auto">
+        <i class="fa-solid fa-triangle-exclamation text-xl" aria-hidden="true"></i>
+      </div>
+      <div>
+        <h2 id="confirm-modal-title" class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Konfirmasi Tindakan</h2>
+        <p id="confirm-modal-message" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">Apakah Anda yakin ingin melanjutkan?</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 mt-1">
+        <button type="button" data-close-modal="confirm-modal" class="px-4 py-2.5 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container cursor-pointer">Batal</button>
+        <button type="button" id="confirm-modal-yes-btn" class="px-4 py-2.5 rounded-xl bg-error text-white font-label text-label-md hover:opacity-90 cursor-pointer">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: PROFIL USER / FAKE LOGIN ==================== -->
+  <div id="profile-modal" hidden role="dialog" aria-modal="true" aria-labelledby="profile-modal-title" class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="modal-backdrop modal-backdrop-click fixed inset-0 bg-slate-900/60 backdrop-blur-[2px]" data-close-modal="profile-modal"></div>
+    <div class="modal-panel relative z-10 max-w-md w-full rounded-2xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest p-6 flex flex-col gap-5 my-auto">
+      <header class="flex items-center justify-between gap-2">
+        <h2 id="profile-modal-title" class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Profil Pengguna (Simulasi)</h2>
+        <button type="button" data-close-modal="profile-modal" aria-label="Tutup modal profil" class="w-8 h-8 rounded-lg flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i>
+        </button>
+      </header>
+
+      <form id="profile-form" class="flex flex-col gap-3.5">
+        <div>
+          <label for="profile-name-input" class="block font-label text-label-md mb-1">Nama Lengkap</label>
+          <input id="profile-name-input" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-accent/30">
+        </div>
+        <div>
+          <label for="profile-nim-input" class="block font-label text-label-md mb-1">NIM Default</label>
+          <input id="profile-nim-input" type="text" maxlength="12" class="w-full px-3.5 py-2.5 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-mono text-body-md focus:border-light-primary focus:ring-2 focus:ring-accent/30">
+        </div>
+        <div>
+          <label for="profile-email-input" class="block font-label text-label-md mb-1">Email Simulasi</label>
+          <input id="profile-email-input" type="email" class="w-full px-3.5 py-2.5 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-accent/30">
+        </div>
+        <button type="submit" class="mt-1 w-full px-5 py-2.5 rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:bg-light-secondary cursor-pointer">Simpan Perubahan Profil</button>
+      </form>
+
+      <div class="pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-2.5">
+        <button type="button" id="profile-toggle-auth-btn" class="w-full px-4 py-2.5 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container cursor-pointer">Keluar Mode Masuk (Simulasi)</button>
+        <button type="button" id="profile-reset-demo-btn" class="w-full px-4 py-2.5 rounded-xl border border-error text-error hover:bg-error-container hover:text-on-error-container font-label text-label-md cursor-pointer">
+          <i class="fa-solid fa-rotate-left mr-1.5" aria-hidden="true"></i>Reset Seluruh Data Demo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CDN LIBRARIES ==================== -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+
+  <!-- ==================== APPLICATION SCRIPTS ==================== -->
+  <script src="js/data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
